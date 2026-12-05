@@ -1,5 +1,7 @@
 # Centered on the box, not the letters
 
+Live demo: [https://jackyef.github.io/text-box-trim/](https://jackyef.github.io/text-box-trim/)
+
 An interactive essay for front-end and design engineers. `align-items: center` centers an icon on the font’s line box. The letters occupy a shorter region of that box, and the two midpoints are not the same line. [`text-box-trim`](https://developer.mozilla.org/en-US/docs/Web/CSS/text-box) makes the box tell the truth.
 
 The page has three parts:
@@ -15,7 +17,7 @@ npm install
 npm run dev
 ```
 
-The dev server listens on [http://127.0.0.1:4317](http://127.0.0.1:4317).
+The dev server listens on [http://127.0.0.1:4317/text-box-trim/](http://127.0.0.1:4317/text-box-trim/). Vite’s `base` is `/text-box-trim/`, the same prefix GitHub Pages uses for this repository. Fonts come from Google Fonts (absolute URLs). The favicon and built JS/CSS are prefixed with that base.
 
 ```bash
 npm run build
@@ -23,6 +25,12 @@ npm run preview
 ```
 
 Fonts are loaded from Google Fonts. The page needs a network connection for those files; everything else is local.
+
+## GitHub Pages
+
+Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The workflow builds with `npm ci` and `npm run build`, then publishes `dist/` with `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`.
+
+The live site is [https://jackyef.github.io/text-box-trim/](https://jackyef.github.io/text-box-trim/). Pages has to use **GitHub Actions** as its source (Settings → Pages → Build and deployment → Source).
 
 ## Browser support
 
