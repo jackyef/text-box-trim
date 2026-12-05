@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Centered on the box, not the letters</title>
+    <meta
+      name="description"
+      content="Why align-items: center leaves icons off the letters, and how CSS text-box-trim fixes it."
+    />
+    <meta name="theme-color" content="#f3efe6" id="theme-color" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("icons-aligned-theme");
+          if (t !== "light" && t !== "dark") {
+            t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.dataset.theme = t;
+          var meta = document.getElementById("theme-color");
+          if (meta) meta.setAttribute("content", t === "dark" ? "#131210" : "#f3efe6");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="prose site-header">
+      <div class="header-row">
+        <p class="kicker">A note on vertical alignment</p>
+        <button type="button" class="text-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <span class="when-light">Dark</span>
+          <span class="when-dark">Light</span>
+        </button>
+      </div>
+      <h1>Centered on the box, not the letters.</h1>
+      <p class="deck">
+        <code>align-items: center</code> does what it says. It centers the icon on the line box.
+        The letters live in a shorter region of that box, and the region is not centered. The icon
+        comes out high or low — a different amount in every font — and line-height will not budge it.
+      </p>
+    </header>
+
+    <main>
+      <section class="section" id="problem">
+        <div class="prose">
+          <p class="sec-no">01</p>
+          <h2>The line box is not the letter</h2>
+          <p>
+            Flex alignment sees margin boxes. A single line of text has one: the line box. It is the
+            em square, plus whatever half-leading <code>line-height</code> adds above and below.
+            Capitals do not fill it. Neither does the x-height. The midpoint of the box and the
+            midpoint of the letters are different lines, by an amount baked into the font.
+          </p>
+          <p>
+            Half-leading does not close the gap. It is split evenly above and below, so the center
+            stays put. Padding on the row does the same thing.
+            <code>align-items: baseline</code> is a different mistake: an SVG’s baseline is the
+            bottom of its box, so the icon sits on the text baseline and looks worse.
+          </p>
+          <p>
+            The guides are measured from the live font. The dashed rectangle is the label’s border
+            box — the line box flex is centering on. Cap height comes from the CSS
+            <code>cap</code> unit, the baseline from a zero-width probe, and the amber line from
+            the icon’s bounding box. That amber line should lie on the center of the box. It misses
+            the green cap midline whenever the font is asymmetric.
+          </p>
+        </div>
+
+        <div class="bleed">
+          <div class="controls" id="problem-controls">
+            <div class="seg" id="font-problem" role="group" aria-label="Specimen font">
+              <button type="button" data-font="josefin" aria-pressed="true">Josefin Sans</button>
+              <button type="button" data-font="playfair" aria-pressed="false">Playfair</button>
+              <button type="button" data-font="inter" aria-pressed="false">Inter</button>
+              <button type="button" data-font="courier" aria-pressed="false">Courier Prime</button>
+            </div>
+            <label class="control">
+              Size
+              <input id="size-problem" type="range" min="20" max="84" value="64" />
+              <output class="out" id="size-problem-out" for="size-problem">64px</output>
+            </label>
+            <div class="seg" id="lh-problem" role="group" aria-label="Line height">
+              <button type="button" data-lh="1" aria-pressed="true">line-height: 1</button>
+              <button type="button" data-lh="1.5" aria-pressed="false">line-height: 1.5</button>
+            </div>
+            <button type="button" class="switch" id="guides-problem" aria-pressed="true">
+              <span class="knob" aria-hidden="true"></span>
+              Guides
+            </button>
+            <button type="button" class="switch" id="magnify-problem" aria-pressed="false">
+              <span class="knob" aria-hidden="true"></span>
+              Magnify
+            </button>
+          </div>
+          <p class="font-note" id="font-note"></p>
+
+          <div class="card">
+            <div class="stack-wrap" id="problem-wrap">
+              <div class="stack" id="problem-stack">
+                <div class="example">
+                  <p class="example-kicker">Specimen · capitals</p>
+                  <div class="row row-specimen" data-bracket="cap">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75">
+                      <circle cx="12" cy="12" r="8"></circle>
+                      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                    <span class="label">OK<span class="probe" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+                <div class="example">
+                  <p class="example-kicker">Specimen · lowercase</p>
+                  <div class="row row-specimen" data-bracket="ex">
+                    <span data-icon="sync"></span>
+                    <span class="label">sync<span class="probe" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+                <div class="example">
+                  <p class="example-kicker">Button</p>
+                  <div class="row row-btn">
+                    <span data-icon="check"></span>
+                    <span class="label">Save<span class="probe" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+                <div class="example">
+                  <p class="example-kicker">List item</p>
+                  <div class="row row-list">
+                    <span data-icon="bell"></span>
+                    <span class="label">Notifications<span class="probe" aria-hidden="true"></span></span>
+                    <span class="meta">3</span>
+                  </div>
+                </div>
+                <div class="example">
+                  <p class="example-kicker">Nav item</p>
+                  <div class="row row-nav">
+                    <span data-icon="settings"></span>
+                    <span class="label">Settings<span class="probe" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-foot">
+              <ul class="legend">
+                <li><i class="sw box"></i>Line box</li>
+                <li><i class="sw cap"></i>Cap height</li>
+                <li><i class="sw base"></i>Baseline</li>
+                <li><i class="sw mid"></i>Cap midline</li>
+                <li><i class="sw x"></i>x-height midline</li>
+                <li><i class="sw icon"></i>Icon center</li>
+              </ul>
+              <p class="delta" id="problem-delta"></p>
+              <div class="metric-strip" id="metric-strip" role="group" aria-label="Offset by font"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="fix">
+        <div class="prose">
+          <p class="sec-no">02</p>
+          <h2>Trim the box to the letters</h2>
+          <p>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/text-box"><code>text-box</code></a>
+            changes the box flexbox can see. <code>trim-both</code> cuts the extra space above and
+            below the glyphs, and <code>text-box-edge</code> names the edges that remain.
+            <code>align-items: center</code> then centers the icon on the letters. No translate, no
+            magic margin.
+          </p>
+          <p>
+            <code>cap alphabetic</code> runs from the cap height to the baseline. Use it for
+            capitals and title case — OK, Save, Settings — where the visual mass of the word is the
+            capitals. Ascenders on h, l, and t may poke above the icon. Let them. You are aligning
+            to the letters a reader uses to recognize the word, not to the tallest pixel.
+          </p>
+          <p>
+            <code>ex alphabetic</code> runs from the x-height to the baseline. Use it for lowercase,
+            including words with descenders, like sync. The icon centers on the body of the word.
+            The tail of the y paints outside the trimmed box, and the icon does not chase it. A
+            title-case word with a descender, Sync, is a judgment call: cap if it lives in a row of
+            title-case labels, ex if the line is mostly lowercase.
+          </p>
+        </div>
+
+        <div class="bleed">
+          <p class="notice" id="support" role="status"></p>
+          <div class="controls">
+            <div class="seg" id="edge-fix" role="group" aria-label="Text-box edge">
+              <button type="button" data-edge="cap" aria-pressed="true">cap alphabetic</button>
+              <button type="button" data-edge="ex" aria-pressed="false">ex alphabetic</button>
+            </div>
+            <div class="seg" id="font-fix" role="group" aria-label="Comparison font">
+              <button type="button" data-font="josefin" aria-pressed="true">Josefin Sans</button>
+              <button type="button" data-font="playfair" aria-pressed="false">Playfair</button>
+              <button type="button" data-font="inter" aria-pressed="false">Inter</button>
+              <button type="button" data-font="courier" aria-pressed="false">Courier Prime</button>
+            </div>
+            <label class="control">
+              Size
+              <input id="size-fix" type="range" min="20" max="72" value="48" />
+              <output class="out" id="size-fix-out" for="size-fix">48px</output>
+            </label>
+            <button type="button" class="switch" id="guides-fix" aria-pressed="true">
+              <span class="knob" aria-hidden="true"></span>
+              Guides
+            </button>
+          </div>
+
+          <div id="fix-type">
+            <div class="compare" id="compare" data-edge="cap">
+              <figure class="col">
+                <figcaption><span class="tag">Before</span> align-items: center</figcaption>
+                <div class="stack" id="before-stack"></div>
+              </figure>
+              <figure class="col col-after">
+                <figcaption>
+                  <span class="tag tag-good">After</span>
+                  <code id="after-caption">text-box: trim-both cap alphabetic</code>
+                </figcaption>
+                <div class="stack" id="after-stack"></div>
+              </figure>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 14px">
+            <table class="score" id="fix-score"></table>
+            <div class="card-foot">
+              <ul class="legend">
+                <li><i class="sw box"></i>Line box, before trim — the trimmed text box, after</li>
+                <li><i class="sw mid"></i>Cap midline</li>
+                <li><i class="sw x"></i>x-height midline</li>
+                <li><i class="sw icon"></i>Icon center</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="code-stack" id="fix-snippet"></div>
+        </div>
+      </section>
+
+      <section class="section" id="helper">
+        <div class="prose">
+          <p class="sec-no">03</p>
+          <h2>A helper the size of a snippet</h2>
+          <p>
+            Mark a row with <code>data-valign</code>, or let <code>valign()</code> find flex rows
+            that pair an icon with text. Where <code>text-box-trim</code> exists, the helper sets
+            an attribute and CSS does the work. Everywhere else — and whenever you pass
+            <code>forceFallback</code> — it measures the font on a canvas.
+            <code>measureText("H").actualBoundingBoxAscent</code> is the cap height,
+            <code>"x"</code> is the x-height, and <code>fontBoundingBoxAscent</code> /
+            <code>fontBoundingBoxDescent</code> describe the line box. The offset between the
+            line-box center and that midline becomes <code>--valign-y</code>, in em, cached per
+            font. The icon reads it as <code>translate: 0 var(--valign-y)</code>. Transform only,
+            so the compositor moves the icon and layout does not shift.
+          </p>
+          <p>
+            Set <code>--valign-y</code> on an individual icon to override the nudge.
+            <code>data-valign-lock</code> on a row tells the helper to leave the variable alone.
+            <code>observe()</code> watches for rows added later. Turn the helper off to see the
+            raw flex alignment, and force the fallback to watch the measured translate even in a
+            browser that has <code>text-box-trim</code>. The canvas reads the ink of an H, which can
+            sit a fraction of a pixel off the font’s cap-height metric — the guides use the
+            <code>cap</code> unit, and that is what <code>text-box-edge</code> uses.
+          </p>
+        </div>
+
+        <div class="bleed">
+          <div class="controls">
+            <button type="button" class="switch" id="helper-on" aria-pressed="true">
+              <span class="knob" aria-hidden="true"></span>
+              Helper
+            </button>
+            <div class="seg" id="helper-edge" role="group" aria-label="Helper edge">
+              <button type="button" data-edge="cap" aria-pressed="true">cap</button>
+              <button type="button" data-edge="ex" aria-pressed="false">ex</button>
+            </div>
+            <button type="button" class="switch" id="helper-fallback" aria-pressed="false">
+              <span class="knob" aria-hidden="true"></span>
+              Force fallback
+            </button>
+            <div class="seg" id="font-helper" role="group" aria-label="Helper demo font">
+              <button type="button" data-font="josefin" aria-pressed="true">Josefin Sans</button>
+              <button type="button" data-font="playfair" aria-pressed="false">Playfair</button>
+              <button type="button" data-font="inter" aria-pressed="false">Inter</button>
+              <button type="button" data-font="courier" aria-pressed="false">Courier Prime</button>
+            </div>
+            <label class="control">
+              Size
+              <input id="size-helper" type="range" min="16" max="72" value="40" />
+              <output class="out" id="size-helper-out" for="size-helper">40px</output>
+            </label>
+            <button type="button" class="switch" id="guides-helper" aria-pressed="true">
+              <span class="knob" aria-hidden="true"></span>
+              Guides
+            </button>
+          </div>
+
+          <div class="helper-layout">
+            <div class="card">
+              <div class="stack" id="helper-demo"></div>
+              <div class="card-foot">
+                <p class="delta" id="helper-readout"></p>
+                <div class="controls" style="margin: 0">
+                  <label class="control">
+                    Override on Settings
+                    <input id="nudge" type="range" min="-0.15" max="0.15" step="0.005" value="0" />
+                    <output class="out" id="nudge-out" for="nudge">auto</output>
+                  </label>
+                  <button type="button" class="text-btn" id="nudge-reset">Reset</button>
+                  <button type="button" class="text-btn" id="helper-add">Add a row</button>
+                </div>
+                <p class="status" id="helper-status"></p>
+              </div>
+            </div>
+            <div class="helper-side">
+              <div class="code-stack" id="helper-snippet"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="prose site-footer">
+      <p>
+        The center of a viewBox is not always the optical center of the drawing. A play triangle’s
+        weight sits left of its box; a magnifying glass is a circle with a tail.
+        <code>text-box-trim</code> fixes the font side of the problem. It does not fix the asset.
+        Optical-centroid correction is the next one, and this page does not attempt it.
+      </p>
+      <p>
+        <code>text-box-trim</code> is Baseline since August 2026: Chrome 133+, Safari 18.2+,
+        Firefox 154+. The helper’s canvas path covers the rest.
+      </p>
+    </footer>
+
+    <div class="metric-samples" id="metric-samples" inert aria-hidden="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
